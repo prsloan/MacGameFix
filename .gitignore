@@ -6,3 +6,6 @@ __pycache__/
 app/dist/
 # engine/build.sh: copied Wine trees, build directories and runner backups.
 engine/.build/
+# SwiftPM build artifacts
+.build/
+.swiftpm/

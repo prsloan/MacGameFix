@@ -1,0 +1,37 @@
+name: Stryx CI
+
+on:
+  push:
+    branches: [main, stryx-foundation, 'stryx-*']
+  pull_request:
+
+concurrency:
+  group: stryx-ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  swift-and-c-tests:
+    name: macOS SwiftPM + C ASan/UBSan + Manifests
+    runs-on: macos-15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Swift toolchain version
+        run: swift --version
+
+      - name: Run StryxCore XCTest suite
+        run: swift test --enable-test-discovery
+
+      - name: Run C profile_loader ASan/UBSan tests
+        run: bash runtime/tests/profile_loader/run.sh
+
+      - name: Validate declarative game manifests
+        run: python3 scripts/validate-manifests.py
+
+      - name: Run FH6 options tests
+        run: python3 fixes/test-fh6-options.py
+
+      - name: Check fix documentation exports
+        run: python3 tools/export-fix-docs.py --check
